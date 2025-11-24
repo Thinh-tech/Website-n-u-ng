@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ẩm Thực Ngon Sa Đéc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .font-retro-title {
+            font-family: 'Dancing Script', cursive;
+            /* text-shadow: 2px 2px 4px rgba(0,0,0,0.2); */ /* Bỏ đổ bóng cho font thanh lịch hơn */
+        }
+        .bg-lotus {
+            background-image: url('https://img.tripi.vn/cdn-cgi/image/width=700,height=700/https://gcs.tripi.vn/public-tripi/tripi-feed/img/482516sSP/anh-mo-ta.png'); /* Làng hoa Sa Đéc background */
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .card-hover-effect {
+            transition: all 0.3s ease-in-out;
+        }
+        .card-hover-effect:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1), 0 6px 6px rgba(0,0,0,0.1);
+        }
+        .modal-image {
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* CSS cho slider trong modal đã được loại bỏ và thay thế bằng logic mới */
+        
+        /* CSS cho công tắc Sắp xếp */
+        input:checked ~ .dot {
+            transform: translateX(1.5rem); /* 24px */
+        }
+        input:checked ~ .block {
+            background-color: #ec4899; /* pink-500 */
+        }
+    </style>
+</head>
+<body class="bg-lotus">
+    <!-- Background overlay for better text readability -->
+    <div class="fixed inset-0 bg-white/70 z-0"></div>
+
+    <div class="relative min-h-screen z-10 p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header Section -->
+            <header class="text-center mb-8">
+                <img src="https://upload.wikimedia.org/wikipedia/vi/d/df/Logo_H%E1%BB%99i_LHPN_Vi%E1%BB%87t_Nam.png" alt="Logo Hội LHPN Việt Nam" class="mx-auto h-24 w-24 mb-4">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-pink-600 tracking-tight font-retro-title">
+                    Ẩm Thực Ngon Sa Đéc
+                </h1>
+                <p class="mt-4 text-lg text-gray-700 max-w-3xl mx-auto">
+                    Khám phá hương vị độc đáo của Sa Đéc qua các món ăn đặc sắc <br> do Hội Liên hiệp Phụ nữ Phường tổng hợp.
+                </p>
+            </header>
+
+            <!-- Search and Filter Section -->
+            <div class="mb-8 sticky top-4 bg-white/80 backdrop-blur-md p-4 rounded-xl shadow-lg z-20">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="relative flex-grow">
+                        <input type="text" id="searchInput" placeholder="Tìm kiếm món ăn..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                    </div>
+                    <div id="filterButtons" class="flex items-center justify-center flex-wrap gap-2">
+                        <button data-category="all" class="filter-btn bg-pink-500 text-white px-4 py-2 rounded-full font-semibold shadow-md hover:bg-pink-600 transition">Tất cả</button>
+                        <button data-category="mon-an" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold shadow-md hover:bg-gray-100 transition">Món ăn</button>
+                        <button data-category="dac-san" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold shadow-md hover:bg-gray-100 transition">Đặc sản</button>
+                        <button data-category="an-vat" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold shadow-md hover:bg-gray-100 transition">Ăn vặt</button>
+                        <button data-category="nuoc-uong" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full font-semibold shadow-md hover:bg-gray-100 transition">Nước uống</button>
+                    </div>
+                </div>
+                <!-- Sort by Distance Toggle -->
+                <div class="flex items-center justify-center md:justify-end mt-4">
+                    <label for="sortDistanceToggle" class="flex items-center cursor-pointer">
+                        <span class="mr-3 text-sm font-semibold text-gray-700">Sắp xếp gần tôi</span>
+                        <div class="relative">
+                            <input type="checkbox" id="sortDistanceToggle" class="sr-only">
+                            <div class="block bg-gray-300 w-12 h-6 rounded-full transition-colors"></div>
+                            <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform"></div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Food Grid -->
+            <div id="foodGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Food cards will be inserted here by JavaScript -->
+            </div>
+            <p id="noResults" class="text-center text-gray-600 text-xl hidden mt-8">Không tìm thấy món ăn nào phù hợp.</p>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 hidden p-4">
+        <div class="bg-white rounded-lg shadow-2xl p-4 w-full max-w-3xl h-auto relative flex flex-col">
+            <button id="closeModal" class="absolute -top-4 -right-4 text-white bg-pink-500 rounded-full h-10 w-10 flex items-center justify-center text-2xl font-bold hover:bg-pink-600 z-20">&times;</button>
+            <div class="relative flex-grow flex items-center justify-center min-h-[50vh]">
+                <!-- Main image will be displayed here -->
+                <img id="modalMainImage" src="" alt="Hình ảnh món ăn" class="max-w-full max-h-[75vh] object-contain rounded-md transition-opacity duration-300 opacity-0">
+
+                <!-- Prev/Next Buttons -->
+                <button id="prevImgBtn" class="hidden absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/70 hover:bg-white rounded-full p-2 shadow-md z-10 transition-opacity">
+                    <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button id="nextImgBtn" class="hidden absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/70 hover:bg-white rounded-full p-2 shadow-md z-10 transition-opacity">
+                    <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+             <!-- Image Counter -->
+            <div id="imageCounter" class="text-center text-gray-600 mt-2 font-semibold"></div>
+        </div>
+    </div>
+
+    <!-- Location Permission Modal -->
+    <div id="locationModal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl p-6 w-full max-w-sm text-center">
+            <svg class="mx-auto h-16 w-16 text-pink-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Cho phép truy cập vị trí?</h3>
+            <p class="text-gray-600 mb-6">Chúng tôi cần vị trí của bạn để tính khoảng cách chính xác đến các cửa hàng ẩm thực.</p>
+            <div class="flex gap-4">
+                <button id="declineLocation" class="flex-1 bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Từ chối</button>
+                <button id="acceptLocation" class="flex-1 bg-pink-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-pink-600 transition-colors">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const foodData = [
+            {
+                id: 1,
+                name: "Cháo lòng cầu Hòa Khánh",
+                description: "Cháo lòng Cầu Hòa Khánh là món ăn dân dã, quen thuộc với người dân Sa Đéc. Cháo được nấu từ gạo rang vàng hầm cùng xương heo cho vị ngọt thanh, ăn kèm với lòng, tim, gan, dồi… được làm sạch, luộc chín vừa tới, giữ nguyên độ giòn béo tự nhiên. Khi dọn ra, tô cháo nóng hổi điểm chút hành lá, tiêu, gừng và ớt tạo nên hương thơm hấp dẫn.",
+                category: "an-vat",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_Qg0HSkcP0KdUYDjESspPPOpeK8eigFNjuV_TA0Xg0A9UhvQhhF70c_eSLu73hr3DIpc&usqp=CAU",
+                images: [
+                    "https://i.ytimg.com/vi/gULBs5-uSa0/sddefault.jpg",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaaU800Pnd-ncltC3mF_E5PT7_ycgrGa7Dug&s",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3GwVqwiR5K1AndyI85dwt_e371hj33ZUL2pcHniSTeb2Sa2dXlvdVUS33j41Pgm3-gGI&usqp=CAU"
+                ],
+                lat: 10.285888,
+                lon: 105.772594,
+                gmaps: "https://maps.app.goo.gl/zd4w8ejmUv8rCek17"
+            },
+            {
+                id: 2,
+                name: "Phở Hiền",
+                description: "Phở Hiền là món ăn quen thuộc được nhiều người dân Sa Đéc yêu thích. Tô phở nóng hổi với bánh phở mềm, thịt bò tươi thái mỏng và nước dùng trong, ngọt thanh, được ninh từ xương bò cùng gừng nướng, quế, hồi tạo nên hương vị thơm đậm đà.",
+                category: "mon-an", 
+                image: "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lw9lfv09ymzfeb@resize_ss640x400",
+                images: [
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbi2VRZnLvZNIdhP786m0dhQLO1qGXY7fk5g&s",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlENcgQIshRuZSphQ_mqHaa6021t-mRqu-WQ&s",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVgRu9grV1RVdlGgVnF-j6qZUgTuhyZLbBzg&s",
+                ],
+                lat: 10.285888,
+                lon: 105.772594,
+                gmaps: "https://maps.app.goo.gl/cU8VRNY3GJTBV9Lq8"
+            },
+            {
+                id: 3,
+                name: "Quán ăn vặt Mai Kem xiêm",
+                description: "Ở Thành phố Sa Đéc không ai không biết đến quán kem Mai Xiêm. Quán toạ lạc tại địa chỉ 124 Trần Phú, ngay mặt tiền một góc ngã tư, tuy chỉ là một quán ăn vặt bình dân nhưng luôn đông khách. Đây là một địa điểm ăn uống khá nổi tiếng tại Sa Đéc và dĩ nhiên, kem chính là món làm nên tên tuổi của quán.",
+                category: "an-vat",
+                image: "https://kenh14cdn.com/2019/6/30/batchimg0429-15617344410191097319603-15619083918321649830776.jpg",
+                images: [
+                    "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzhzFadSZfp8Nkw_fJT-D1FWuySJnZI25bA99W_fJZ_FbYoOTidGyr4vZXxoJwKX-XEEiUNauDqU9-sfRy7Mo0op03B1PJvMUqBLHBw74GbcxuLafDKUVhJO8H27srBMde5W3A-=w172-h224-p-k-no",
+                    "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwPOpXAfnoiUjShUMG-NSO-aNGGcPHfkETc6cOsW5TFPbUG5tuB1AaQMbHNHjTcdeulbh4rFdy4RKiNHRhaW1haN7EMkUMwEauSxqaVCR1hzxwqjXvgLRtC6iaN21NQjVANdot-2g=w172-h224-p-k-no",
+                    "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwWXGfg45PVaaV9-od0jIEjhohhReTtax54Q4OlX2fxRVc-IZn35vdatuO3gLCtA3iOHOlz0N9EWdS39KSNnf0-KzcWDreaVsRUE6ZGJG7dWe2kkPIKOoRGCODLpxbdt0MKcGavnA=w172-h224-p-k-no"
+                ],
+                lat: 10.296992,
+                lon: 105.759902,
+                gmaps: "https://maps.app.goo.gl/YkWw6PNewjiV2mZS6"
+            },
+            {
+                id: 4,
+                name: "Ăn vặt Gạo Sa Đéc",
+                description: "Ăn vặt Gạo Sa Đéc là điểm hẹn quen thuộc của giới trẻ với thực đơn phong phú, đậm chất “tuổi teen”. Quán nổi tiếng với nhiều loại bánh tráng hấp dẫn như bánh tráng trộn, bánh tráng cuốn bơ, bánh tráng sa tế, bánh tráng chấm me chua … được pha trộn đậm đà, thơm ngon. Bên cạnh đó, Gạo còn phục vụ đa dạng các loại nước trái cây mát lạnh như trà dâu, trà thơm,... Tất cả hòa quyện trong không gian trẻ trung, thân thiện, là nơi lý tưởng để tụ tập bạn bè, thưởng thức những món ăn vặt quen mà lạ, vừa miệng và giá cả bình dân.",
+                category: "an-vat",
+                image: "https://lh3.googleusercontent.com/p/AF1QipMrp5huY2OowYJ1xRdblFzILRrCdfkNqUN6cTa8=s1360-w1360-h1020-rw",
+                images: [
+                    "https://lh3.googleusercontent.com/p/AF1QipN0ZA59jxA9V1x7Z8OAtIb9MOR6zSamiXH0a2id=s1360-w1360-h1020-rw",
+                    "https://lh3.googleusercontent.com/p/AF1QipMoWsqk8Y0DLiuifoX_qUwqzJW4Kz7rhOWV8jb9=s1360-w1360-h1020-rw",
+                    "https://lh3.googleusercontent.com/p/AF1QipPV8tsYy8gYfmU92d81WXC7vu2KaKWaAUvtSvVw=s1360-w1360-h1020-rw",
+                ],
+                lat: 10.29651974999909,
+                lon: 105.75496941351582,
+                gmaps: "https://maps.app.goo.gl/3ZSd5hN2j1cwMniK8"
+            },
+            {
+                id: 5,
+                name: "Tiệm Gà Tháng 3",
+                description: "Thức uống giải nhiệt từ các loại thảo mộc thiên nhiên như bông cúc, la hán quả, mía lau... Vị ngọt thanh, thơm dịu, tốt cho sức khỏe.",
+                category: "an-vat",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTqakHyxI8Hlye5tRJXRg7bgeqfJB98rZm0LH7AWGUKKiuYcNRauWDXmrDpzhs-9_oXD0&usqp=CAU",
+                images: [
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/558977493_1424388651995213_8207042303018865571_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=aa7b47&_nc_ohc=gQnBwrjMKvUQ7kNvwGFfIHq&_nc_oc=AdnwqHCHQLk0Hyyny202MXXBvJRWUY0kMbr8zvuzxlMyAFrTmTtkU3CeNQRb-uLD_gk&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=bM4zV-OA3AoSSC-_-Jgswg&oh=00_Afh3inp8rG-mtAsZc-Mwpp1CTTNCME8Ofwc7is9WrKAzzg&oe=690F81E9",
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/556651964_1424388638661881_2593796898366078643_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=aa7b47&_nc_ohc=0w8wiGtZ_BsQ7kNvwGqJGdU&_nc_oc=AdnDrE2vHev9_qqS70sCsuACOSsIrFEOGgn9cIRH8HJhDLCsAFf0T76r4-rcq01zmyc&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=XMRItpkxrhR-l4Ej2Cdn8A&oh=00_Afjsh81Of3h0G5DZJGK6fJ7VfQ5ZUprIMGZZdDlP9gFibA&oe=690F7989",
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/569464201_1439809977119747_3560381528092264161_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=100&ccb=1-7&_nc_sid=aa7b47&_nc_ohc=fqZmAn5i9R4Q7kNvwHq74ok&_nc_oc=AdmTFNALShkjN7hygWAQ8bZ1NYtrN6hUW1TbOcdY9H01aYwpUr-AQkePiH8r5W60_co&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=F1-E3XwtyFLy2xo0h_DqBg&oh=00_AfjCaHE0JzbCtu2fz3IbWk5IO_m_6HjgCs-cDzQG85hQnA&oe=690FA735",
+                ],
+                lat: 10.293364255445654,
+                lon: 105.75615938271446,
+                gmaps: "https://maps.app.goo.gl/gPm2Y2BHfvaKY7Qg8"
+            },
+            {
+                id: 6,
+                name: "Xóm Coffee and More",
+                description: "XÓM Coffee and More là không gian cà phê hiện đại, tinh tế với thiết kế kính sang trọng, sáng thoáng và nhiều góc check-in đẹp. Quán phục vụ đa dạng các món nước hấp dẫn như trà sữa, matcha, kombucha, yaourt, nước ép, cà phê espresso premium và các loại đá xay mát lạnh. Thực đơn nổi bật với dòng Trà Quế Hoa thanh mát, hương vị tự nhiên và các món signature như Matcha Latte Kem Phô Mai, Hồng Trà Sữa Nguyên Lá, Cacao Sữa Tươi Trân Châu Đường Đen,Đến với XÓM, bạn không chỉ thưởng thức đồ uống chất lượng mà còn tận hưởng không gian thư giãn nhẹ nhàng giữa lòng trung tâm phường Sa Đéc",
+                category: "nuoc-uong", // Đã đổi từ an-vat
+                image: "https://lh3.googleusercontent.com/p/AF1QipMWNQ0wJfp4swcX80y81XhN6m2dPNmFGcmwsCXg=s1360-w1360-h1020-rw",
+                images: [
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/575184979_122159943704605829_3112727986771559839_n.jpg?stp=dst-jpg_s640x640_tt6&_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_ohc=AOjkM6Ccva8Q7kNvwHKdmKD&_nc_oc=AdkecixghLCNp5mRq5EgGfSamIDv4aowEBwC1ITMDmJ5h7BWOdsRIBYtfhZsVUY9v6A&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=7uvj1cnkzhVV_3TIF1OOZA&oh=00_AfixbFlGhcvvDwV5uGtIrEDdGVDjCnQp75ZgKsPUydJ-aA&oe=690F90F1",
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/509986961_122145585644605829_524542612014802951_n.jpg?stp=dst-jpg_p526x296_tt6&_nc_cat=102&ccb=1-7&_nc_sid=833d8c&_nc_ohc=9JWCvgxcyFwQ7kNvwGsVkAw&_nc_oc=AdlggNy6ctPlzKjrQcmh9nY37rzQmC-KVC9JiacMhoeSNKjVhg-F3m1ZryqC4hODWWA&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=CIfj_vYTUXQDMXCxDnVfaQ&oh=00_AfiwDak6QNj-SetGpDt3HSu9icoVZwcjGya69ad5WK2FaA&oe=690F82E5",
+                ],
+                lat: 10.294986441958319,
+                lon: 105.75389581154987,
+                gmaps: "https://maps.app.goo.gl/dvnCFfrXENhQ1gMFA"
+            },
+             {
+                id: 7,
+                name: "Phúc Milk Tea",
+                description: "những quán trà sữa lâu đời và được yêu thích tại Sa Đéc. Quán có không gian giản dị, ấm cúng, gắn liền với tuổi thơ của nhiều thế hệ học sinh, sinh viên. Nơi đây nổi tiếng với trà sữa truyền thống béo thơm, hương vị đậm đà khó quên, cùng nhiều món ăn vặt quen thuộc như cá viên chiên, xúc xích, khoai tây lắc... Dù không cầu kỳ, Trà sữa Phúc vẫn luôn đông khách nhờ hương vị thân quen, giá cả bình dân và không khí gần gũi như một “góc ký ức tuổi học trò” giữa lòng Sa Đéc. Quán có hai chi nhánh:Chi nhánh 1: 47 Đ. Trần Phú, Phường 1, Sa Đéc, Đồng Tháp.Chi nhánh 2: 38a Đ. Tôn Đức Thắng, Phường Sa Đéc, Đồng Tháp",
+                category: "nuoc-uong",
+                image: "https://noithatanthinhphat.vn/wp-content/uploads/2022/01/phuc-milk-tea-shop-1.jpg",
+                images: [
+                    "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSz3OAwB5bI2QQ-tITQrs-6IVX3V_xAc_cmt1jqbB-Vi2hO4biTf5cD01p_VeK5UEVFYmKhJ8mHf4gY-CtXXSNnPbRO34JrKe3sF_x5LwPndVgTXnLbe75oFRAJbHtZ4eP2yGPcN=s1360-w1360-h1020-rw",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBhAycsC9lDf3_2d8JimWEt_3rheDVNF7RwA&s",
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRj-fNoKot539vj8h3RcLBuqzfDo7oE2Roh8g&s",
+                ],
+                lat: 10.297575148619586,
+                lon: 105.75384394307667,
+                gmaps: "https://maps.app.goo.gl/ubuc7LhQvrX3qtbK8"
+            },
+             {
+                id: 8,
+                name: "Trà sữa Nguyên Anh",
+                description: "Trà sữa Nguyên Anh là quán ăn vặt quen thuộc ở Sa Đéc, nổi tiếng với trà sữa béo thơm, topping đa dạng và các món bánh tráng hấp dẫn. Quán phục vụ đầy đủ các loại topping nhà làm như bánh flan, pudding, khúc bạch, củ năng, phô mai tươi, thạch rau câu, cơm dừa..., kết hợp với trà sữa đậm vị, ngọt vừa và mát lạnh. Ngoài ra, menu bánh tráng cũng rất được yêu thích, gồm bánh tráng trộn, bánh tráng cuốn, bánh tráng bơ, bánh tráng sa tế, bánh tráng hành phi tóp mỡ,... – đầy ắp topping, thơm ngon và vừa miệng. Không gian quán thân thiện, thoải mái, là nơi lý tưởng để tụ tập bạn bè, thưởng thức những món ăn vặt quen thuộc với hương vị đặc trưng của Sa Đéc.Địa chỉ: 238 Trần Phú phường An Hoà Tp Sa Đéc , Đồng Tháp , Sa Đéc, Vietnam SĐT: 093 298 62 86",
+                category: "nuoc-uong",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSze3xKXYzx9xeNoMlbhUJZntivGCzZudK2qi7iN6l2x1r5VlQEHxob9N3A2O3jZKnJTQwGE-js2rVJn0smGol3KlYQcI-WnQEqca1dXBXjO3jviIfhAkFQyz7ud_rSkiomQlqzFQQ=s1360-w1360-h1020-rw",
+                images: [
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZUFx0JGkhVc3qmXJigWbzzIObEAk1jnhbVQ&s",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHeuYhUZoBiTERuwy7uJUEFfO0AbatNssICA&s",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6fSrWla80KssNi7O0_YJ0_vXXXHPurPsEbQ&s",
+                ],
+                lat: 10.292627167632574,
+                lon: 105.7629794711647,
+                gmaps: "https://maps.app.goo.gl/NsU7p5F5XyRQEc9d7"
+            },
+            {
+              id: 9,
+                name: "Mai Café Sa Đéc",
+                description: "phê có không gian rộng rãi, thoáng mát, được nhiều người yêu thích bởi phong cách nhẹ nhàng và menu nước đa dạng – từ cà phê, sinh tố, nước ép đến trà sữa, đá xay. Ngoài phục vụ thức uống tại chỗ, quán còn nhận đặt tiệc sinh nhật, họp mặt, liên hoan và các sự kiện nhỏ, với không gian trang trí ấm cúng, phục vụ tận tình. Đây là điểm đến lý tưởng để thư giãn, trò chuyện cùng bạn bè và tổ chức những buổi gặp gỡ đáng nhớ tại Sa Đéc. Địa chỉ: Số 29 / đường 02 / khu TTTM P1, Sa Đéc, Đồng Tháp Số điện thoại: 0377 777711",
+                category: "nuoc-uong",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxe6Z3xQsjYELNx0wUFWOheXi8Iwb_vSnDfWYHj9KTwNAj0hohJyJ3IOcFgCvbMWX1vXMbwWl83USjTp_qY8_7nlj5G-xgF7vQ4XVqFB3cHLfOcxMKmKNndye1bV6gOxhhTRrgN=s1360-w1360-h1020-rw",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyeZD7VGBPSdQgRdjBXwKgoF6IneUoKeY3sMy7r-T5EeW21TZc3P5-p0iA-9fbuYm3Krd1BhhtmZNr9_vpkzzbzdKtRayCyvD0AB8VAn_IYX3yVnC4VOFpYYtzxukBoB9J3xudBBjusm-wB=s1360-w1360-h1020-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxjyY-UP3CO4_NC-wRAq0ExPuQ2Qeinv0VkOfpGqO2YuIwI16dyMvhTJTti6BamFmoY-NkqKFPm2c0QtNVVfuRg7vfC753vUhf6Vbw0eoV6h7N6ijrLlyGgG5E2Dhrd0F_z4WQxU_0ylP7F=s1360-w1360-h1020-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyRtf6p1LdXQNJISefKTTOxvsyucIBR2Le7M5eeSqqyOjzGtI_yxO9q_AyuyC2w064QYJ6xeFHtvp2f0wRl-3yrMCN3UMAXEI9eHEEkRqQZZv5e2CoQhL9R3i9AHqs0tVBQ_XLzWg=s1360-w1360-h1020-rw",
+                ],
+                lat: 10.292627167632574,
+                lon: 105.7629794711647,
+                gmaps: "https://maps.app.goo.gl/NsU7p5F5XyRQEc9d7"  
+            },
+            {
+              id: 10,
+                name: "LA RÊVEUSE Café",
+                description: "LA RÊVEUSE Café là quán cà phê mang phong cách cổ điển, ấm cúng và đậm chất vintage giữa lòng Sa Đéc. Không gian được trang trí tinh tế với ánh đèn vàng nhẹ, bàn ghế gỗ mộc mạc và những góc nhỏ hoài niệm, mang lại cảm giác gần gũi và thư thái. Quán phục vụ đa dạng các món cà phê, trà, nước ép, đá xay, soda và nhiều loại nước uống sáng tạo, phù hợp để hẹn hò, làm việc hoặc đơn giản là tìm một góc bình yên để tận hưởng hương vị cà phê. LA RÊVEUSE Café – nơi lưu giữ nét đẹp xưa trong không gian hiện đại, cho bạn những phút giây thật an yên giữa phố thị Sa Đéc.Địa chỉ: Số 92 đường Tôn Đức Thắng phường An Hoà, Sa Đéc, VietnamSĐT: 093 949 92 69",
+                category: "nuoc-uong",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyXdgkVqTiGdeIifTtwMKUzX5PL11fcTgSgtXxGdNoOZ3F_gz5pqAJHj4zBvjawqhl4c86TRcg-_iN1ovAnr2z7tkCkgcOLy0FBKyVzS9HUkj7aDdigyzRdDYw50__-4_n_UuUR=w289-h312-n-k-no",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyL8Yi9uHTvknh8RMCkNWtESkqEDbG1FEYI4LbmrJM9DAJhdxijJbY4X6Q0nsZOcmlpN3KqzJRblm0LJige1jky5t33v_yXxvKwiwslEzqnfWnhPicRaR7NnPy6ZyfDwwG7nEPsOQ=s1360-w1360-h1020-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSz_lTW84IjJ4mJK50MM7Nshzg45THdbx1hDwLvM3AmTkT1XbULSmxfM4WSybK19fTFUPT00yEG9luAwOZITsVhhEJGQzwjmTT0jvoy0TtL_hmRiwTaRgAc1vdjGcTFZKRl8jiCDA4buUb2L=s1360-w1360-h1020-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSz_lTW84IjJ4mJK50MM7Nshzg45THdbx1hDwLvM3AmTkT1XbULSmxfM4WSybK19fTFUPT00yEG9luAwOZITsVhhEJGQzwjmTT0jvoy0TtL_hmRiwTaRgAc1vdjGcTFZKRl8jiCDA4buUb2L=s1360-w1360-h1020-rw",
+                ],
+                lat: 10.305650193183629,
+                lon: 105.7504169184445,
+                gmaps: "https://maps.app.goo.gl/DWRrbFrvFBeJuymx8"  
+            },
+            {
+              id: 11,
+                name: "Mì xào giòn",
+                description: "Mì xào giòn là món đặc trưng được nhiều thực khách yêu thích tại quán hủ tiếu Dũng ở Sa Đéc. Mì được chiên vàng óng, giòn rụm nhưng vẫn giữ độ thơm béo tự nhiên, phủ lên trên là lớp xốt sệt sánh nấu từ nước hầm xương, hòa quyện cùng tôm, mực, thịt và rau củ tươi đầy màu sắc.",
+                category: "mon-an",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkxA07ZxMxODwoi5i2zKNnN4uL0gyCxxlm4A&s",
+                images: [
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSit8N7hsrZ4tY8CsRoQcorwkUHQ6JJH9zpeQ&s",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvHydaFFuEjjXoPi2zUHkOE7RoXXgOwqXoJA&s",
+                     "https://scontent.fsgn2-11.fna.fbcdn.net/v/t1.6435-9/70317530_773698506394445_23522170080591872_n.jpg?stp=dst-jpg_s590x590_tt6&_nc_cat=105&ccb=1-7&_nc_sid=33274f&_nc_ohc=JTugHHdBrgYQ7kNvwHx8llQ&_nc_oc=AdlrBKb_SdDsCQOGkfiXbN3cs9zd34r4_tZiPSX5wUljBuyHnfjrWaK06FdoeVAjmCPLoAR7V_gARp3mej1-dkOJ&_nc_zt=23&_nc_ht=scontent.fsgn2-11.fna&_nc_gid=aWtBDm6qVbI-QcCfIfQiTA&oh=00_Afc04Ip-s_MRDM2mJOKr-ZNcdYwtUnpEeYbJOU0olTz9vA&oe=6925B284",
+                ],
+                lat: 10.29023,
+                lon: 105.77096,
+                gmaps: "https://maps.app.goo.gl/cU8VRNY3GJTBV9Lq8"  
+            },
+            {
+              id: 12,
+                name: "Bánh ướt Chị tôi",
+                description: "Giữa lòng Sa Đéc, quán Bánh ướt Chị Tôi là điểm dừng chân quen thuộc của người dân và du khách yêu ẩm thực quê nhà. Từng lớp bánh trắng mịn, mềm dẻo được tráng thủ công từ bột gạo Sa Đéc, ăn kèm thịt nướng thơm, chả lụa, nem chua, hành phi và đậu phộng giòn bùi. Tất cả hòa quyện cùng chén nước mắm pha chuẩn vị miền Tây – ngọt thanh, cay nhẹ, dậy hương tỏi ớt. Không chỉ là món ăn ngon, “Bánh ướt Chị Tôi” còn gói trọn tình người Sa Đéc: mộc mạc, chân thành như chính con người Sa Đéc",
+                category: "mon-an",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxS0h2CqDccx5LSYaqo_GHuvAsBcFq5x99fQ&s",
+                images: [
+                     "https://i.ytimg.com/vi/9Lww9TW4HLo/sddefault.jpg",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRugwZgjEdVWPiHbfFTty_InGrAgKWbfnMMSWYDbm43w1ULnkf3qj3tPXEzlZmG8_-3MpY&usqp=CAU",
+                     "https://i.ytimg.com/vi/9Lww9TW4HLo/mqdefault.jpg",
+                ],
+                lat: 10.28787,
+                lon: 105.76722,
+                gmaps: "https://maps.app.goo.gl/XohfRUDSmUgWyjBH6"  
+            },
+            {
+              id: 13,
+                name: "Vịt nướng A Tài",
+                description: "Vịt nướng A Tài, món ăn trứ danh khiến thực khách mê mẩn ngay từ lần đầu.Vịt được tẩm gia vị đậm đà, nướng trên than hồng cho đến khi da vàng giòn, thịt mềm và thơm lừng. Mỗi miếng thịt thấm vị, hòa quyện cùng nước chấm chua cay đặc trưng, ăn kèm rau thơm và bánh hỏi tạo nên hương vị khó quên. Không chỉ là món ăn ngon, vịt nướng A Tài còn là niềm tự hào ẩm thực của người dân Sa Đéc – bình dị, đậm đà và chân tình",
+                category: "mon-an",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUnE8G4y800aFQsg4dIw3oCFTx1D0B9Qx1DA&s",
+                images: [
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTptpHBJV3fGiFv97QwQE2LzE4IPku8-LMr7A&s",
+                     "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwdtk3ch212109@resize_ss640x400",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgTyZDPgWRV3tNlmDVMD_z71KoUXVHPBu1gQ&s",
+                ],
+                lat: 10.29161,
+                lon: 105.76019,
+                gmaps: "https://maps.app.goo.gl/k2xYLcV568JHR1YC7"  
+            },
+            {
+              id: 14,
+                name: "Cơm gà xối mỡ Bằng Lăng Tím",
+                description: "Cơm gà xối mỡ Bằng Lăng Tím là món ăn hấp dẫn với phần gà vàng giòn rụm, thịt mềm thơm, được xối mỡ nóng tạo lớp da bóng mượt, đậm đà. Cơm được nấu bằng nước luộc gà béo ngậy, dẻo thơm, ăn kèm dưa chua và nước mắm tỏi ớt, mang đến hương vị hài hòa, khó quên. Ngoài món cơm gà truyền thống, quán còn phục vụ nhiều lựa chọn đa dạng như cơm gà chiên nước mắm, cơm gà chiên sốt sa tế, cơm thịt nướng xá xíu, cơm gà ta trộn gỏi, đáp ứng khẩu vị phong phú của thực khách.",
+                category: "mon-an",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeBL_twNqaqarqE6uc6jgj2YxOsgcydPNRMw&s",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwL4KDXgoNbG5Vze5pifTjn4wutT4Iyyoy4gm541XvWhoobGCH-skpuo2X2dFkjuLCEIaXsIW4TeVNA7s5BSI64qYSpDc2obxLcb5ktiRc4kKpQSYhW2ODonEoaTkVpCENVrJ6faTCClprL=s680-w680-h510-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxCCQTdK-IlQXSWIxVw2ANqbkI5_yZnYfhQDtpLTMR-902CcO9BujQG7EEJeBfMhkLVKJhvAGgliNU5w2NxNcd599b-6-ZKYQ-QaHPYocQdfgZyKbA9l11P8q5sZjrCLWSo9xlJ8A=s680-w680-h510-rw",
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/471603160_605082831986128_3199812866237590012_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=833d8c&_nc_ohc=iU4Rwxv63HoQ7kNvwFnaiBg&_nc_oc=AdkkaJsWRk4-raXyuacGdjNWULxYrx1YeCq0XIU_O_wy2lCZxar8lQofEymOfNxMPPmGmeSH5Wng7LpQsSVjlNoO&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=KDS-REGQB48uyeB1LdMfWg&oh=00_Affdw54Gy6Yi1sQz2D4_lffQ438KZvC5I8gt07F7DPi9RQ&oe=69065109",
+                ],
+                lat: 10.291733566282995,
+                lon: 105.76087860654118,
+                gmaps: "https://maps.app.goo.gl/8iEqx46EJ71fj4Mk6"  
+            },
+             {
+              id: 15,
+                name: "Bún cá Bình",
+                description: "Bún cá, Bún thập cẩm (cá, tôm, mực, chả cá). Số điện thoại: 0774 678 639",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSx3zAT2pn4ivC_PDHZsYQHR2K_E94Z8nS9h3zc6ilo7J2l8IHYHheMEOZhlHrHp92zA5dc6VA70J9Rc78SHYBGp7ZzHjAILxlqLUOIWoanccHNEz_lfJ7-AZeuj8h5UySzmGO5Z=s680-w680-h510-rw",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxMI3K_wT77-8Bd4f0IPBXSe9VkPDaSKctAhtZMyUmIkbdssNl-ZH4iLe3QIM8SLuVKv80WtUFlYW6tbB1vHDzvBFE7hEa4KIPaV2QqwdzhGIZj1U6dwHkdqsKcNeA1o7xIQWEA=s680-w680-h510-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzDjYXSQo9OZhhM_BP_fYPedGZQhso--BzD7-Wu84npUYGxOrSw2ulatj18QfIdSFgFOcxFKuydX22d892R8pryYmAtXJkjWelwtacwNDP3NkuQLOviYTjOElPbkzGvT8AWWnVh=s680-w680-h510-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSy7fqAhF3XAKF1EG5Jfo5wgdOtgw36Nztb3OlZUWX2gz5Xw3jsc7z1oUjKxhB_9070IOAstwocq_LqlM_IgXDNWh7QDyROfPiKtXJkpk2UK9-g0Ef3U1CzZpBnvrBzEkVTSib7e=s680-w680-h510-rw",
+                ],
+                lat: 10.291733566282995,
+                lon: 105.76087860654118,
+                gmaps: "https://maps.app.goo.gl/DzMGYf14QxyqDjHK7"  
+            },
+            {
+              id: 16,
+                name: "Phở Việt",
+                description: "Các món: Phở bò, Bún bò, Bò kho, Lẩu bò",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwKlf7J0pISGIY3GNw8xZzocqxSkiRhk37j0rgKu8RS3iBJjnpY3-9eou78gCBKinPo2QUuyI7vRlfC9SywbM7fxhNjvn_9uP7LiKO9PeNmGIdMzfyP6bl8mTMI9xEfktSX47S-37mN2-sm=s680-w680-h510-rw",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwcEkdj1TC4Eqavwg-nAkmy1GCBztwQaAxqgUkrYCgl8J7h4M_0zn_TmFbZbJAYiecy34_sZcJlLKDWnwLlfTfiuYQTkA1LcKnoSEE4ic3lX0mA-Pd0xeRnxasVVPmuWHKyFqoh9g=s680-w680-h510-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwqnCryYaJJyd7xmuE7I1GXDycjrYxzmoovK-UudKsW2h496yqZ8qFgk1c1uvzc6Il6MM512J83E0cKXJ6Gwy7i3DGHoaWANn7P8RDcH6ozED0BJ4FbmUP5Gx3gKaDXsBiJf685TA5Y87qN=s680-w680-h510-rw",
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwXeTlhJnLkuNT1scshPxAPwHPqcM-5w07ZryfB-ElRlWF-2Q9ly_-QXZegeza4tT3gWLIz01SOISLbcvy1bhm-o8aFZDYj03uERIRSre7X6CYV5dD1mVusHM39jDB38JjmCxYBvA=s680-w680-h510-rw",
+                ],
+                lat: 10.293781286678264,
+                lon: 105.75708083420203,
+                gmaps: "https://maps.app.goo.gl/pVVbQ3nnVJgT8zSn7"  
+            },
+             {
+              id: 17,
+                name: "Mì gia truyền Minh Ký",
+                description: "Đây có lẽ là tiệm mì của người Hoa nổi tiếng và lâu đời nhất ở Sa Đéc. Tinh hoa ẩm thực Hoa nhiều thế hệ. Thưởng thức sợi mì tươi dai đặc trưng cùng nước lèo hầm xương ngọt thanh, đậm đà. Topping đa dạng từ Xá Xíu thơm lừng đến Hoành Thánh và Xí Quách trứ danh. Địa chỉ: 491 Đường Hùng Vương, Khóm Cái Sơn, phường Sa Đéc, tỉnh Đồng Tháp.",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwFIh1UKJ48NX-5hAKP_pq9ThY-fUPH76Aph8QofO_0nWTENSBE2SOam8sEjRtR3keJUatDNkDBKQly6a0doi_2QYA9C8a4bftcrYw-PJuq9oQgsN05p4PYcFxlOlfEuB5xP0_c=s1360-w1360-h1020-rw",
+                images: [
+                     "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzTD_0RcPpXvXjSE4Wx2RjOTays2EpERBWFAhiNMQ5jZSzKuZBc84EedKi8PF1Qr_3CG6xsG3aIf4s7Ut8H2HGS7rmFzvZmwj_hWuPvhh2lnygiZ5cVJBKsROQ59dE0IRM-na4=w243-h244-n-k-no-nu",
+                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaMW2ZPf1WXhPANlv3KOkLKFXaLOLqqkHHwA&s",
+                     "https://mms.img.susercontent.com/vn-11134513-7r98o-lsu5x1w7ulqxb7@resize_ss1242x600!@crop_w1242_h600_cT",
+                ],
+                lat: 10.32773301543378,
+                lon: 105.76034957478181,
+                gmaps: "https://maps.app.goo.gl/TDRGR63uGZrojm6V9"  
+            },
+            {
+              id: 18,
+                name: "Bánh dân gian Mai Thảo",
+                description: "Bánh dân gian Mai Thảo là nơi lưu giữ tinh hoa ẩm thực truyền thống Việt Nam qua từng chiếc bánh mộc mạc, giản dị mà đậm đà hương vị quê hương. Mỗi chiếc bánh được làm thủ công từ nguyên liệu tự nhiên – lá dứa, nếp thơm, đậu xanh, dừa nạo, đường thốt nốt... – mang đến vị ngọt thanh, béo bùi và thơm dịu đặc trưng. Tại Mai Thảo, thực khách có thể thưởng thức nhiều loại bánh quen thuộc như: Bánh ít lá gai dẻo thơm, nhân dừa đậu xanh, Bánh da lợn nhiều tầng màu sắc, mềm mịn, vị ngọt vừa phải, Bánh tét, bánh ú, bánh chuối, bánh bò, bánh khoai mì nướng,......mỗi loại đều mang hồn quê riêng biệt. Điểm đặc biệt của bánh dân gian Mai Thảo là giữ nguyên hương vị truyền thống, không dùng phẩm màu hay chất bảo quản, đảm bảo an toàn và chất lượng. Với cách gói bánh khéo léo, hương thơm của lá chuối quyện vào nhân bánh tạo nên cảm giác thân quen, như được trở về tuổi thơ nơi bếp lửa quê nhà.",
+                category: "mon-an",
+                image: "https://media-cdn-v2.laodong.vn/Storage/newsportal/2019/4/14/727831/IMG_20190413_122749.jpg",
+                images: [
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/575111801_814238584694232_5555046541652716620_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=833d8c&_nc_ohc=ffp9rhdIv2cQ7kNvwHKcrSc&_nc_oc=Adk36L2mTS4dTlCt_Tv4FfgEVNhDotP-b6Uo1hwKC_1z85wckSZ2xRBLDDvgjcDIcQ5laJ-L55SnrdJS0BooK9bz&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=KjRYTTQcTAph1YEdPNru7g&oh=00_AfgwR20tWYibvsDgajMNrZqbEc5LWYt2wnoP_VACy4Tnow&oe=690E3B22",
+                     "https://i.ytimg.com/vi/1S4rZMyhBVY/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAEfqRrEj6k5UukXQdSTtowe9LLjw",
+                     "https://scontent.fvca5-1.fna.fbcdn.net/v/t39.30808-6/576383059_814238624694228_7708608750111563588_n.jpg?_nc_cat=105&ccb=1-7&_nc_sid=833d8c&_nc_ohc=KZcRrUJXGqQQ7kNvwGEmS5_&_nc_oc=AdnRHnqRIGaCL6dDwgMydSRpqu_lhzm5dYwKXeXCytosresoB9Zk5ncYDMdlFnG_IDjuIVjE63VOv0YG1U1NU9-S&_nc_zt=23&_nc_ht=scontent.fvca5-1.fna&_nc_gid=H54sIPLFd06F9egq6LGRGQ&oh=00_AfjNv-Q3fjMXlhSH7x5NS1XbY1m6vAJp3sXkaTcoa7fViQ&oe=690E2FF4",
+                ],
+                lat: 10.293962093523957,
+                lon: 105.75720932529175,
+                gmaps: "https://maps.app.goo.gl/A7XBQ8VF77RC44J66"  
+            },
+            {
+                id: 19,
+                name: "Bánh tầm bì Chú Dũng",
+                description: "Nổi tiếng với bánh tầm bì sợi mềm, bì trộn thính vàng ươm, chan nước cốt dừa béo ngậy. Ngoài ra còn có bánh hỏi thịt nướng, bún thịt xào, cơm tấm, bánh cóng.",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSy4WAQ1SB0tUkaPZBb-l0b9Ok9hscL2dby27WE9YorI9e71yeAuCgb2hQyFX4icVD3_wWNUadHvXC2wGv2asPFWjHR6AHRfaNP7ygKSrMcAhqz-fjwTpeWWjUYrGXPNDxbuPFTarA=s680-w680-h510-rw",
+                images: [
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzbqrZtiR4zv8q6QaTj5z5PAGQ9B4W70bTurBS_jmKKvYNGCs_qE3B48Btu2cw2r3EZTNuG6k3aB2KIGj5uYV5sOgIbMzrjI0CNPOy5yRcYWPlcsgZ-j6-e0C7M2o0GyRIBfo-A=s680-w680-h510-rw"
+                ],
+                lat: 10.30345104831189,
+                lon: 105.76532071311748,
+                gmaps: "https://maps.app.goo.gl/HwQS2US1VseT6bfi9"
+            },
+            {
+                id: 20,
+                name: "Nhà hàng Hoa và Ếch",
+                description: "Dịch vụ ăn uống gồm phục vụ các món ăn đồng quê tươi sống, các sản vật sông nước miền Tây theo mùa. Homestay Hoa Ếch có các món đặc sản làm từ Ếch được chế biến thành nhiều món nướng, chiên, xào, lẩu và cháo Ếch, song song đó cùng các loài cá đồng như cá Lăng, cá Lóc, cá Ét,…",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyxsak2h4Sq0TdM0yj7R3hbaLQw7EImDJhx-hg0Ysx46rDQF4nUaQyo8Rc1cPvO6JptoD2LbWrlIAc7HerbhTcWVmJb6HxAS2Rdd9Vrhovp93GtmYQ_5HqBSXl8ViPmzkZSY6QR=s680-w680-h510-rw",
+                images: [
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwkFMJCCOZrVc9ATvOL4vc_OAzH7im3Vt4MkxW87BLD3N9UItfCp220XVFbwZ9Gdi-rPrpsaguX5kEqU5zmXcuMEh7z3aIF99zG1neWcgEemoxR-I2p_TrzUhqG8z3Mg-ljI_k2vA=s680-w680-h510-rw",
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwP8CVuPvDYAZoRIBGGx2oO84bpJJSjaKrs67wiRYYZ7hosG0FI0RHIgXBbg9fYfSjJVHJYwe0w9aAevq3aC86OOyAmS73r5f91gMZUpCwlryQIZYopvBCaltqs73gZa1t8at5D=s680-w680-h510-rw",
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwCAhj-JfdlXzvlRXTkIQ8Qj92SKXB6jIW6DqnGZN7_tjC3KpitfxaqUT8V3hh_2FHU9h7h5hMmIDqS8qFURYpJvgu5wMfGKeVCDdqnByzhYjt2--yWGJngFIJFVDjLzSnvD4rThg=s680-w680-h510-rw",
+                ],
+                lat: 10.314885,
+                lon: 105.758974,
+                gmaps: "https://maps.app.goo.gl/7RFxUQKht3w9EwP79"  
+            },
+            {
+                id: 21,
+                name: "Lẩu dê Đức Huỳnh",
+                description: "Lẩu dê Đức Huỳnh Sa Đéc là một món ăn nổi tiếng và đặc sản của thành phố Sa Đéc, Đồng Tháp. Đặc điểm nổi bật: Nguyên liệu chính là thịt dê tươi, ướp gia vị đậm đà. Nước lẩu được ninh từ xương, cật dê và rau thơm, tạo nên hương vị thơm ngon. Cách thưởng thức truyền thống, với khách dùng đũa gắp thịt, rau vào bát ăn cùng nước lẩu. Đây là một trong những món ăn đặc sản nổi tiếng của ẩm thực miền Tây sông nước.",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSw7XWDk0fSlicPMePNqn9Iz7xpa5sqP5IbrVqtjufRItlw20KtqIUwErDBr328fyydTShE29Qgi6ZNozpt7hw9TDdAr1MU66bGvuJOzLa2fMKVxuaAW19lGRytz7wvN0huejlew=w172-h224-p-k-no",
+                images: [
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxP0vpV80Px3hwIcOJFOL2X9LqTHyXCNLiuVsRwfbmXDty__7fUdLdM4DcUMJzoU1krSc440PzSj-_jlGc56h2zAIqbKQrqQePMLLAYEgycDzbbXVHLtnuZ70f7N_ag9syzKkg7=w172-h224-p-k-no",
+                ],
+                lat: 10.303215672579073,
+                lon: 105.75896499999999,
+                gmaps: "https://maps.app.goo.gl/XK4Ln4Cc5tLC6aek6"  
+            },
+            {
+                id: 22,
+                name: "Phở Hai Hiển",
+                description: "Phở bò Hai Hiển là một trong những quán phở lâu đời, gắn bó với người dân Sa Đéc từ nhiều năm qua. Với hương vị đậm đà đặc trưng, nước dùng được ninh từ xương bò trong nhiều giờ, kết hợp cùng sợi phở mềm, thịt bò tươi và các loại rau thơm đặc sản địa phương, phở Hai Hiển đã trở thành món ăn quen thuộc, mang đậm dấu ấn ẩm thực truyền thống của vùng đất Sa Đéc.",
+                category: "mon-an",
+                image: "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwb2zujoe7rta4@resize_ss576x330",
+                images: [
+                      "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwb2zuh6hv4r51@resize_ss180x18",
+                      "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwb2zugcj36hba@resize_ss180x180",
+                      "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lwb2zuhghgijc9@resize_ss180x180",
+                ],
+                lat: 10.305762,
+                lon: 105.751693,
+                gmaps: "https://maps.app.goo.gl/8fGyDKQfjprHR8VEA"  
+            },
+            {
+                id: 23,
+                name: "Nui xào bò Nhung",
+                description: "Món nui xào bò thơm ngon, đậm đà, có vị béo nhẹ của dầu hào, vị ngọt của thịt bò, giòn của rau củ và dai của nui.",
+                category: "mon-an",
+                image: "http://i.ytimg.com/vi/Zp2p3p-gZmU/maxresdefault.jpg",
+                images: [
+                      "https://thucthan.com/media/2019/05/nui-xao-bo/nui-xao-bo.jpg ",
+                      "https://delightfulplate.com/wp-content/uploads/2020/04/Vietnamese-style-pasta-with-beef-Nui-xao-bo-1024x1024.jpg",
+                      "https://daynauan.info.vn/wp-content/uploads/2019/03/nui-xao-bo.jpg",
+                ],
+                lat: 10.30000,
+                lon: 105.76023,
+                gmaps: "https://maps.app.goo.gl/1tkCWbeE3cy8mrfs8"  
+            },
+            {
+                id: 24,
+                name: "Há cảo - Súp (123)",
+                description: "Đây là món há cảo được dùng chung với nước súp nóng, tương tự như mì hoành thánh nước; Há cảo nhân tôm thịt, nước sup từ xương heo",
+                category: "mon-an",
+                image: "https://img-global.cpcdn.com/recipes/d0e4692f9fc513a1/1200x630cq70/photo.jpg",
+                images: [
+                      "https://file.hstatic.net/200000318501/file/cach-nau-canh-sui-cao_24488f5806e948159926501f4d8ffe24_grande.jpg",
+                      "https://hfood.com.vn/images/cach-nau-nuoc-leo-sui-cao-2_3fa9c2e9f4184d08946da8ffc31ae931.jpg",
+                      "https://img-global.cpcdn.com/recipes/e115ddd0499f118b/1200x630cq70/photo.jpg",
+                ],
+                lat: 10.29934,
+                lon: 105.74742,
+                gmaps: "https://maps.app.goo.gl/7TNhKHDvYe2XLNoZ9"  
+            },
+            {
+                id: 25,
+                name: "Cơm tấm sườn bì chả (Út Toàn)",
+                description: "Cơm tấm được nấu từ hạt gạo tấm – loại gạo vỡ khi xay xát, hạt nhỏ nhưng dẻo, thơm và thấm vị. Hạt cơm chín vừa tới, tơi xốp, nóng hổi, được chan thêm chút mỡ hành béo ngậy và tóp mỡ giòn tan – chỉ nhìn thôi đã thấy hấp dẫn.",
+                category: "mon-an",
+                image: "https://dienmaynewsun.com/wp-content/uploads/2019/08/quan-com-tam-ngon.jpg",
+                images: [
+                      "https://photo2.tinhte.vn/data/attachment-files/2021/05/5470418_cover_comtam_tinhte.jpg",
+                      "https://toplist.vn/images/800px/com-tam-viet-nam-648801.jpg",
+                      "https://toplist.vn/images/800px/com-tam-1975-1007140.jpg",
+                ],
+                lat: 10.30871,
+                lon: 105.74487,
+                gmaps: "https://maps.app.goo.gl/ms4JYGKs88xNeBMW6"  
+            },
+            {
+                id: 26,
+                name: "Bánh tầm (Hùng 339)",
+                description: "Bánh tầm bì thịt: sợi bánh mềm quyện cùng bì trộn thính thơm, thịt nạc rim nước dừa béo ngậy, rưới lên chút nước mắm chua ngọt và mỡ hành, ăn kèm dưa leo, đồ chua và rau thơm – tất cả hòa quyện tạo nên hương vị hài hòa, vừa béo, vừa mặn, lại thoang thoảng mùi thính rang đặc trưng.",
+                category: "mon-an",
+                image: "https://i.ytimg.com/vi/i1wyJxdDPLY/maxresdefault.jpg",
+                images: [
+                      "http://canthomekongtour.com/static/media/mon-ngon-can-tho/2-12191219.png",
+                      "https://toplist.vn/images/800px/banh-tam-xiu-mai-116-1097573.jpg",
+                      "https://cdnv2.tgdd.vn/bhx-static/bhx/News/Images/2024/11/02/1571692/image2_202411021444112927.jpg",
+                ],
+                lat: 10.29889,
+                lon: 105.75188,
+                gmaps: "https://maps.app.goo.gl/UKtXL2WJHWSYGtFx6"  
+            },
+            {
+                id: 27,
+                name: "Lẩu gà nấu lá giang Út ngon",
+                description: "Lẩu gà nấu lá giang lại là món sum họp – nơi mọi người quây quần bên nồi lẩu nghi ngút khói, hít hà vị chua thanh, cay nồng đặc trưng của miền quê Nam Bộ.",
+                category: "mon-an",
+                image: "https://daotaobeptruong.vn/wp-content/uploads/2022/06/lau-ga-la-giang.jpg",
+                images: [
+                      "https://image-us.eva.vn/upload/3-2022/images/2022-07-15/image5-1657851489-777-width1400height700.jpg",
+                      "https://yummyday.vn/uploads/images/cach-nau-lau-ga-la-giang-ngon.jpg",
+                      "https://cdn.tgdd.vn/2021/03/CookProduct/1.3-1200x676.jpg",
+                ],
+                lat: 10.29570,
+                lon: 105.74990,
+                gmaps: "https://maps.app.goo.gl/yrJPetBaYpDscNmM7"  
+            },
+            {
+                id: 28,
+                name: "Bánh tằm Phú Thành",
+                description: "Nếu bạn đã từng ghé Sa Đéc mà chưa thử bánh tằm bì Phú Thành, thì coi như chuyến đi chưa trọn vẹn! Món ăn dân dã này tưởng chừng quen thuộc, nhưng khi nếm thử, bạn sẽ nhận ra mỗi sợi bánh, mỗi lớp vị đều chứa đựng tâm huyết của người làm. Điểm đặc biệt khiến bánh tằm Phú Thành nổi tiếng chính là con bánh to, dai tự nhiên, được làm hoàn toàn từ bột gạo Sa Đéc nguyên chất, không hề dùng chất bảo quản. Khi ăn, bánh mềm dẻo vừa phải, thơm nhẹ mùi gạo mới – cảm giác “thật” đến lạ. Trên phần bánh trắng ngần là bì heo trộn thính thơm lừng, thịt xíu mại đậm đà, hòa cùng nước cốt dừa béo ngậy chan đều khắp mặt. Rau sống, giá trụng vừa chín tới thêm chút dưa chua giòn nhẹ tạo nên sự cân bằng hoàn hảo cho món ăn. Đặc biệt, khi rưới thêm nước mắm ngọt và khẽ trộn cùng chút ớt bằm cay nồng, vị béo – mặn – ngọt – chua – cay hòa quyện khiến bạn chỉ muốn ăn mãi không dừng.",
+                category: "mon-an",
+                image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxzon3T7gnFL5KKctDMdEPO-e1EQaLA79phyV7GVGHzzX7zIJD8KknYCjvHPO78uRsIzPArnC_pxSKvUHCs8ETp5QTOu-VsYRvtIxjsQ0nlJj2UsckCB6VlyVlEQnfRDU32SoQv=w172-h224-p-k-no",
+                images: [
+                      "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxzon3T7gnFL5KKctDMdEPO-",
+                      "https://ik.imagekit.io/tvlk/blog/2022/09/dac-san-dong-thap-4.jpg?tr=dpr-2,w-675",
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6t7gKfInEtPntQg10Sn2DxPsKRnhL6-2Drw&s",
+                ],
+                lat: 10.294368347211478,
+                lon: 105.76733235581904,
+                gmaps: "https://maps.app.goo.gl/9fETuWhRJGyQio9m7"
+            },
+             {
+                id: 29,
+                name: "Bánh mì chảo",
+                description: "Nếu bạn đang tìm một bữa sáng vừa no, vừa ngon lại đầy năng lượng thì bánh mì chảo tại https://maps.app.goo.gl/XGj6DZ2jbYs8damG8 chắc chắn là lựa chọn không thể bỏ qua.Ngay khi chảo nóng được bưng ra, hương thơm của thịt bò áp chảo mềm ngọt, hòa quyện cùng pate gan béo ngậy, xúc xích dai giòn, và trứng lòng đào vàng ươm khiến bạn không thể ngồi yên. Tất cả được “ôm trọn” trong lớp nước sốt đậm đà, sánh mịn và dậy mùi bơ hành.Điểm cộng lớn nhất chính là độ hòa quyện hoàn hảo: vị béo của pate, ngọt nhẹ của thịt, bùi bùi của trứng lòng đào và chút mằn mặn của nước sốt – tạo nên cảm giác vừa thân quen, vừa mới mẻ.Tùy khẩu vị, bạn có thể chấm bánh mì giòn rụm để tận hưởng từng giọt sốt thơm lừng, hoặc ăn kèm mì Ý để đổi vị, vừa no vừa lạ miệng.⭐ Hương vị: 9.5/10 – Ngon khó cưỡng, chuẩn vị Việt pha chút hiện đại.⭐ Trình bày: 9/10 – Bắt mắt, giữ nhiệt lâu, chảo nóng khiến món ăn luôn hấp dẫn đến miếng cuối.",
+                category: "mon-an",
+                image: "https://img.tripi.vn/cdn-cgi/image/width=700,height=700/https://gcs.tripi.vn/public-tripi/tripi-feed/img/473718ojV/banh-mi-chao-chu-map-1095746.jpg",
+                images: [
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL6El5Qh7Ws1Y2piBtO0A3qAFFHFbuIeDcXw&s",
+                      "https://gcs.tripi.vn/public-tripi/tripi-feed/img/485877UFl/anh-mo-ta.png",
+                      "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/2023_7_31_638263941859124676_cach-lam-banh-mi-chao-thumb.jpg",
+                ],
+                lat: 10.294250035023182,
+                lon: 105.76161579999999,
+                gmaps: "https://maps.app.goo.gl/XGj6DZ2jbYs8damG8"
+            },
+            {
+                id: 30,
+                name: "Bánh xèo số 1",
+                description: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVas-sMVgnpVfC-JCl_Uzu7no-FHETA10jCr_EqVqK68IE9fz_uNHbyQLexA&s",
+                category: "mon-an",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVas-sMVgnpVfC-JCl_Uzu7no-FHETA10jCr_EqVqK68IE9fz_uNHbyQLexA&s",
+                images: [
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVas-sMVgnpVfC-JCl_Uzu7no-FHETA10jCr_EqVqK68IE9fz_uNHbyQLexA&s",
+                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeAGle_JYXMr0KTWoOGcDk3mMOSohrQbb_wfCSnFqFCmSYXupEE7olHdLOLUQ&s",
+                      "https://nld.mediacdn.vn/2014/1-adt7-1399860616616.jpg",
+                ],
+                lat: 10.308648676645904,
+                lon: 105.74938481935003,
+                gmaps: "https://maps.app.goo.gl/9u7pJ2B3nXCM49EK7"
+            },
+             {
+                id: 31,
+                name: "Hủ tiếu chay Dì Năm",
+                description: "Nếu nhắc đến ẩm thực chay ở Sa Đéc mà quên Hủ tiếu chay Dì Năm thì thật là thiếu sót! Đây là món ăn khiến bao thực khách phải trầm trồ bởi sự thanh tao nhưng vẫn đậm đà, đúng chất của người con đất Sa Đéc.Điều đầu tiên khiến món hủ tiếu này trở nên đặc biệt chính là sợi hủ tiếu tươi, được làm hoàn toàn từ bột gạo Sa Đéc nguyên chất – loại gạo nổi tiếng vì độ dẻo, thơm và trắng mịn. Khi trụng lên, sợi hủ tiếu mềm, dai nhẹ, không bở, mang hương gạo đặc trưng khiến ai ăn rồi cũng nhớ mãi. Phần nước súp là linh hồn của món ăn – được Dì Năm nấu từ các loại củ quả tự nhiên như cải đỏ, cải trắng, củ sắn, nấm, bắp, táo, củ cái muối..., kết hợp với gia vị truyền thống và bí quyết gia truyền tạo nên vị ngọt thanh, trong, dịu nhẹ mà vẫn đậm đà, hòa quyện hương thơm tự nhiên của rau củ, không ngấy, không gắt, khiến người ăn cảm nhận được trọn vẹn vị “ngọt lành” từ thiên nhiên.",
+                category: "mon-an",
+                image: "https://down-vn.img.susercontent.com/vn-11134259-7r98o-lw915x2uhmmx68@resize_ss640x400",
+                images: [
+                      "https://mevacon.giaoduc.edu.vn/wp-content/uploads/2022/09/cach-nau-hu-tieu-chay1.jpg",
+                      "https://quanghuyplaza.com/wp-content/uploads/2024/10/quan-hu-tieu-chay-cay-de.jpg",
+                      "https://daotaobeptruong.vn/wp-content/uploads/2017/10/hu-tieu-chay-ngon.jpg",
+                ],
+                lat: 10.292122,
+                lon: 105.767344,
+                gmaps: "https://maps.app.goo.gl/FBhwB5iucLMZrK9Q8"
+            },
+            {
+                id: 32,
+                name: "Bánh phồng tôm Sa Giang",
+                description: "Sản phẩm bánh phồng tôm Sa Giang đã nổi tiếng tại Việt Nam từ những năm 1960. Các loại tôm nước ngọt, nước mặn như tôm càng, tôm sú, tôm thẻ, tôm sắt, tôm đất là nguyên liệu địa phương với mùi vị ngọt thanh, sớ thịt dai săn, giàu dinh dưỡng, nguồn cung dồi dào sẵn có. Củ mì được trồng như một cây công nghiệp trọng yếu tại Việt Nam, có hương vị bùi ngọt, dễ chế biến thành nhiều món khác nhau. Các nguyên liệu này qua bàn tay chế biến khéo léo của người Sa Giang đã mang lại hương vị đặc trưng của bánh phồng tôm Sa Giang. Không chỉ nổi tiếng trong nước, Bánh phồng tôm Sa Giang còn được biết đến rộng rãi trên thị trường quốc tế, từng được Khách hàng nước ngoài tìm hiểu và nghiên cứu phát triển nhưng không thành công. Hiện nay, ngoài sản phẩm bánh phồng tôm truyền thống, Sa Giang đã phát triển thêm nhiều loại sản phẩm mới như: bánh phồng cua, bánh phồng mực, bánh phồng chay … để đáp ứng thị hiếu đa dạng của khách hàng trên toàn thế giới. Khi chiên lên, bánh nở phồng, màu vàng nhạt đẹp mắt, giòn tan, thoang thoảng mùi thơm đặc trưng của tôm đồng và vị béo nhẹ, đậm đà. Bánh phồng tôm Sa Giang không chỉ là món ăn vặt quen thuộc mà còn thường được dùng kèm trong các bữa tiệc, món gỏi, hoặc làm quà biếu đặc sản miền Tây.",
+                category: "dac-san",
+                image: "https://cdn.tgdd.vn/Products/Images/3234/77030/bhx/banh-phong-tom-dac-biet-sa-giang-200g-201901181455226159.JPG",
+                images: [
+                      "https://www.yong.vn/Content/images/foods/banh-phong-tom-sa-giang-dong-thap.jpg",
+                      "https://tmart.nanoweb.vn/public/uploads/all/yrkh0WyFhiT7g7cXglbUw55XCWdIk7nY78VnpPyQ.jpg",
+                      "https://banhphongtom.net/static/product/2019/1027/banh-phong-tom-sa-giang-cao-cap-500gr-721.jpg",
+                ],
+                lat: 10.319559116766337,
+                lon: 105.75524948296358,
+                gmaps: "https://maps.app.goo.gl/jhLheKZn8e5Me3Rw5"
+             },
+             {
+                id: 33,
+                name: "Hủ tiếu gói Sa Đéc",
+                description: "Hủ tiếu gói Sa Đéc là một đặc sản nổi tiếng của vùng đất Sa Đéc (Đồng Tháp), gắn liền với làng nghề làm hủ tiếu truyền thống đã tồn tại hơn trăm năm. Hủ tiếu gói Sa Đéc là đặc sản nổi tiếng của tỉnh Đồng Tháp, được làm từ bột gạo truyền thống của làng nghề Sa Đéc. Sản phẩm này có sợi dai, mềm, không bị bở hay chua, thích hợp để chế biến nhiều món ăn như nấu soup, xào, hoặc chiên giòn. Có hai loại chính là hủ tiếu khô dạng gói và hủ tiếu tươi, được đóng gói tiện lợi để bảo quản lâu. ",
+                category: "dac-san",
+                image: "https://cdn.tgdd.vn/Products/Images/8160/248412/bhx/sellingpoint.jpg",
+                images: [
+                      "https://img.lazcdn.com/g/ff/kf/S93d23fc51c394342890a336101470809Z.jpg_720x720q80.jpg",
+                      "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lyzw436wdu1949",
+                      "https://huongvique.vn/wp-content/uploads/2022/06/hu-tieu-kho-sa-dec-4-300x300.jpg",
+                ],
+                lat: 10.29151240804404,
+                lon: 105.7676371099487,
+                gmaps: "https://maps.app.goo.gl/vE7JibSf7yWjyEyJA"
+             },
+        ];
+
+        const foodGrid = document.getElementById('foodGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtonsContainer = document.getElementById('filterButtons');
+        const noResults = document.getElementById('noResults');
+        const sortDistanceToggle = document.getElementById('sortDistanceToggle'); // Nút Sắp xếp mới
+        
+        // Modal elements
+        const imageModal = document.getElementById('imageModal');
+        const modalMainImage = document.getElementById('modalMainImage');
+        const imageCounter = document.getElementById('imageCounter');
+        const closeModal = document.getElementById('closeModal');
+        const prevImgBtn = document.getElementById('prevImgBtn');
+        const nextImgBtn = document.getElementById('nextImgBtn');
+        const locationModal = document.getElementById('locationModal');
+        const acceptLocationBtn = document.getElementById('acceptLocation');
+        const declineLocationBtn = document.getElementById('declineLocation');
+
+
+        let userLocation = null;
+        let locationState = 'pending'; // Trạng thái vị trí: pending, granted, denied, error
+        let currentFoodImages = [];
+        let currentImageIndex = 0;
+
+        function renderFoodItems(items, locState) {
+            foodGrid.innerHTML = '';
+            if (items.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+
+            items.forEach(food => {
+                let distanceText;
+                if (locState === 'granted' && food.distance !== null) {
+                    distanceText = formatDistance(food.distance);
+                } else if (locState === 'denied') {
+                    distanceText = 'Bạn đã từ chối';
+                } else if (locState === 'error') {
+                    distanceText = 'Lỗi vị trí';
+                } else { // 'pending'
+                    distanceText = 'Đang chờ...';
+                }
+                
+                // Logic cho "Xem thêm"
+                let descriptionHtml;
+                if (food.description.length > 100) {
+                    descriptionHtml = `
+                        <p class="text-gray-600 text-sm mb-4 flex-grow relative">
+                            <span class="short-desc">${food.description.substring(0, 100)}...</span>
+                            <span class="full-desc hidden">${food.description}</span>
+                            <button class="text-pink-500 hover:text-pink-600 font-semibold text-sm read-more ml-1">Xem thêm</button>
+                        </p>
+                    `;
+                } else {
+                    descriptionHtml = `
+                        <p class="text-gray-600 text-sm mb-4 flex-grow">
+                            <span>${food.description}</span>
+                        </p>
+                    `;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-lg overflow-hidden card-hover-effect flex flex-col cursor-pointer';
+                card.setAttribute('data-id', food.id);
+
+                card.innerHTML = `
+                    <div class="w-full h-48 overflow-hidden">
+                        <img src="${food.image}" alt="${food.name}" class="w-full h-full object-cover" onclick="openModal(${food.id})">
+                    </div>
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${food.name}</h3>
+                        ${descriptionHtml} <!-- Đã cập nhật phần mô tả -->
+                        <div class="mt-auto pt-4 border-t border-gray-200">
+                             <div class="flex justify-between items-center text-sm mb-4">
+                                <span class="text-gray-500">Khoảng cách:</span>
+                                <span id="dist-${food.id}" class="font-bold text-pink-600">${distanceText}</span>
+                            </div>
+                            <a href="${food.gmaps}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-pink-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-pink-600 transition-colors duration-300">
+                                Xem trên Google Maps
+                            </a>
+                        </div>
+                    </div>
+                `;
+                foodGrid.appendChild(card);
+            });
+        }
+        
+        function filterAndRender() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const activeFilter = document.querySelector('.filter-btn.bg-pink-500').dataset.category;
+            const sortByDistance = sortDistanceToggle.checked;
+
+            const filteredFood = foodData.filter(food => {
+                const matchesSearch = food.name.toLowerCase().includes(searchTerm);
+                const matchesFilter = activeFilter === 'all' || food.category === activeFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            // Gắn thông tin khoảng cách vào từng món ăn
+            let processedFood = filteredFood.map(food => {
+                let distance = null;
+                if (locationState === 'granted' && userLocation) {
+                    distance = calculateDistance(userLocation.lat, userLocation.lon, food.lat, food.lon);
+                }
+                return { ...food, distance: distance };
+            });
+
+            // Sắp xếp nếu người dùng bật và đã có vị trí
+            if (sortByDistance && locationState === 'granted') {
+                processedFood.sort((a, b) => {
+                    if (a.distance === null) return 1;
+                    if (b.distance === null) return -1;
+                    return a.distance - b.distance;
+                });
+            }
+
+            renderFoodItems(processedFood, locationState);
+        }
+
+        searchInput.addEventListener('input', filterAndRender);
+        sortDistanceToggle.addEventListener('change', filterAndRender); // Thêm event cho nút Sắp xếp
+
+        filterButtonsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                // Update active button style
+                filterButtonsContainer.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('bg-pink-500', 'text-white');
+                    btn.classList.add('bg-white', 'text-gray-700');
+                });
+                e.target.classList.add('bg-pink-500', 'text-white');
+                e.target.classList.remove('bg-white', 'text-gray-700');
+                
+                filterAndRender();
+            }
+        });
+        
+        // --- Modal Logic ---
+        function showCurrentImage() {
+            if (currentFoodImages.length === 0) return;
+
+            // Thêm hiệu ứng mờ-rõ để chuyển ảnh mượt hơn
+            modalMainImage.classList.add('opacity-0');
+
+            setTimeout(() => {
+                modalMainImage.src = currentFoodImages[currentImageIndex];
+                // Chờ ảnh mới tải xong rồi mới hiện ra
+                modalMainImage.onload = () => {
+                    modalMainImage.classList.remove('opacity-0');
+                };
+            }, 150); 
+
+            if (currentFoodImages.length > 1) {
+                imageCounter.textContent = `${currentImageIndex + 1} / ${currentFoodImages.length}`;
+                imageCounter.classList.remove('hidden');
+            } else {
+                imageCounter.classList.add('hidden');
+            }
+        }
+
+        function openModal(foodId) {
+            const foodItem = foodData.find(f => f.id == foodId);
+            
+            if (foodItem && foodItem.images && foodItem.images.length > 0) {
+                currentFoodImages = foodItem.images;
+                currentImageIndex = 0;
+                
+                imageModal.classList.remove('hidden');
+                showCurrentImage();
+
+                // Hiện/ẩn nút điều hướng tùy theo số lượng ảnh
+                if (currentFoodImages.length > 1) {
+                    prevImgBtn.classList.remove('hidden');
+                    nextImgBtn.classList.remove('hidden');
+                } else {
+                    prevImgBtn.classList.add('hidden');
+                    nextImgBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        foodGrid.addEventListener('click', (e) => {
+            // Xử lý "Xem thêm"
+            if (e.target.classList.contains('read-more')) {
+                e.preventDefault(); // Ngăn hành vi mặc định
+                e.stopPropagation(); // Ngăn mở modal
+                
+                const button = e.target;
+                const p = button.parentElement;
+                const shortDesc = p.querySelector('.short-desc');
+                const fullDesc = p.querySelector('.full-desc');
+
+                if (shortDesc && fullDesc) {
+                    shortDesc.classList.add('hidden');
+                    fullDesc.classList.remove('hidden');
+                    button.classList.add('hidden');
+                }
+                
+                return; // Dừng lại sau khi xử lý
+            }
+
+            // Xử lý mở modal ảnh
+            const card = e.target.closest('.card-hover-effect');
+            if (!card) return;
+
+            // Không mở modal khi nhấn vào link Google Maps
+            if (e.target.closest('a')) return;
+
+            openModal(card.dataset.id);
+        });
+
+        closeModal.addEventListener('click', () => {
+            imageModal.classList.add('hidden');
+        });
+
+        imageModal.addEventListener('click', (e) => {
+            // Đóng modal khi nhấn vào vùng nền đen bên ngoài
+            if (e.target === imageModal) {
+                 imageModal.classList.add('hidden');
+            }
+        });
+        
+        prevImgBtn.addEventListener('click', () => {
+            currentImageIndex--;
+            if (currentImageIndex < 0) {
+                currentImageIndex = currentFoodImages.length - 1; // Quay về ảnh cuối
+            }
+            showCurrentImage();
+        });
+
+        nextImgBtn.addEventListener('click', () => {
+            currentImageIndex++;
+            if (currentImageIndex >= currentFoodImages.length) {
+                currentImageIndex = 0; // Quay về ảnh đầu
+            }
+            showCurrentImage();
+        });
+
+        // --- Geolocation and Distance Calculation ---
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // Radius of the Earth in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c; // Distance in km
+        }
+        
+        function formatDistance(km) {
+            if (km < 1) {
+                return `${(km * 1000).toFixed(0)} m`;
+            }
+            return `${km.toFixed(1)} km`;
+        }
+        
+        function getLocation() {
+            locationState = 'pending';
+            locationModal.classList.remove('hidden');
+        }
+
+        acceptLocationBtn.addEventListener('click', () => {
+            locationModal.classList.add('hidden');
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lon: position.coords.longitude
+                        };
+                        locationState = 'granted';
+                        filterAndRender(); // Re-render với vị trí mới
+                    },
+                    () => {
+                        console.log("Không thể lấy vị trí người dùng.");
+                        locationState = 'error';
+                        filterAndRender(); // Re-render với trạng thái lỗi
+                    }
+                );
+            } else {
+                console.log("Trình duyệt không hỗ trợ Geolocation.");
+                locationState = 'error';
+                filterAndRender(); // Re-render với trạng thái lỗi
+            }
+        });
+
+        declineLocationBtn.addEventListener('click', () => {
+            locationModal.classList.add('hidden');
+            console.log("Người dùng từ chối chia sẻ vị trí.");
+            locationState = 'denied';
+            filterAndRender(); // Re-render với trạng thái từ chối
+        });
+
+        // Initial render on page load
+        renderFoodItems(foodData, locationState);
+        // Show the location prompt modal
+        getLocation();
+
+    </script>
+</body>
+</html>
